@@ -1,19 +1,29 @@
-# THE IMPOSSIBLE GAME — PS Vita Port
-
-<p align="center">
-  <img src="extras/livearea/pic0.png" width="700" alt="The Impossible Game PS Vita Banner" />
-</p>
+<h1 align="center">
+  <img src="extras/livearea/pic0.png" alt="The Impossible Game PS Vita Banner" width="700"><br>
+  The Impossible Game · PS Vita Port
+</h1>
 
 <p align="center">
   <b>Native port of The Impossible Game (FlukeDude) for PlayStation Vita and PlayStation TV.</b>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-PS%20Vita%20%7C%20PS%20TV-003791.svg?style=flat-square&logo=playstation" alt="Platform PS Vita" />
-  <img src="https://img.shields.io/badge/Title%20ID-PSVTIG001-ff69b4.svg?style=flat-square" alt="Title ID PSVTIG001" />
-  <img src="https://img.shields.io/badge/Engine-FlukeDude%20(proprietary)-brightgreen.svg?style=flat-square" alt="Engine" />
+  <img src="https://img.shields.io/badge/Platform-PS%20Vita%20%7C%20PS%20TV-003791.svg?style=flat-square&logo=playstation" alt="Platform" />
+  <img src="https://img.shields.io/badge/Origin-Android-3DDC84.svg?style=flat-square&logo=android" alt="Origin" />
+  <img src="https://img.shields.io/badge/Title%20ID-PSVTIG001-ff69b4.svg?style=flat-square" alt="Title ID" />
+  <img src="https://img.shields.io/badge/Engine-FlukeDude%20%28proprietary%29-brightgreen.svg?style=flat-square" alt="Engine" />
   <img src="https://img.shields.io/badge/Renderer-vitaGL%20%28GLES%201.1%20fixed--function%29-orange.svg?style=flat-square" alt="Renderer" />
-  <img src="https://img.shields.io/badge/Status-Playable-success.svg?style=flat-square" alt="Status: Playable" />
+  <img src="https://img.shields.io/badge/Status-Playable%20%28v1.2.0%2B%29-success.svg?style=flat-square" alt="Status" />
+</p>
+
+<p align="center">
+  <a href="#-description">Description</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-controls">Controls</a> •
+  <a href="#-installation">Installation</a> •
+  <a href="#-known-issues">Known Issues</a> •
+  <a href="#-building-from-source">Build</a> •
+  <a href="#-credits">Credits</a>
 </p>
 
 ---
@@ -36,16 +46,25 @@ calls (`glVertexPointer`, `glTexCoordPointer`, `glDrawArrays`, ...), rendered vi
 the full engine-detection write-up and the confirmed native lifecycle
 (`initLibrary` → `initGame` → `drawFrame`).
 
-### 🎮 Current Status: Playable
+---
 
-The game **boots to the main menu and all 5 levels are fully playable**: the 2 base levels (Fire
-Aura, Original Xbox Level) plus the 3 levels from the official **Level Pack add-on** (Chaoz
-Fantasy, Heaven, Phazd) — graphics, audio, touch and physical-button input, and save data
-(12 medals, per-level progress across all 5 levels) all confirmed working on real hardware. See
-[`port_progress.md`](port_progress.md) for the full bug-by-bug diagnosis log (every fix is
-backed by a real console log — no guessing).
+## 🎮 Status & Playability
 
-### ✨ What Works
+**Status: Playable (v1.2.0+)** — the game boots to the main menu and all 5 levels are fully playable: the 2 base
+levels (Fire Aura, Original Xbox Level) plus the 3 levels from the official **Level Pack add-on** (Chaoz Fantasy,
+Heaven, Phazd). Graphics, audio, touch and physical-button input, and save data (12 medals, per-level progress
+across all 5 levels) are confirmed working on real hardware. See [`port_progress.md`](port_progress.md) for the
+full bug-by-bug diagnosis log (every fix is backed by a real console log).
+
+- [x] **Native library**: `libimpossible.so` (armeabi-v7a) runs on the Vita's CPU through the soloader; the lifecycle is `initLibrary` → `initGame` → `drawFrame`. *Verified on console.*
+- [x] **Native UI**: all 7 menu states (main menu, level select, pause, how-to-play, stats, medals, victory) reimplemented in C, with dual touch + D-Pad/face-button navigation. *Verified on console.*
+- [x] **Graphics**: OpenGL ES 1.1 fixed-function rendering at native 960×544 on vitaGL, built from source as a vendored submodule. *Verified on console.*
+- [x] **Audio**: streaming BGM and preloaded SFX through `SceAudioOut`, decoded from Ogg Vorbis. *Verified on console.*
+- [x] **Input**: Cross / D-Pad-Up jump, Start / Circle pause, Triangle / R1 place a practice flag, Square / L1 remove it, plus front-touch support. *Verified on console.*
+- [x] **Save data**: 12 medals and per-level progress across all 5 levels. *Verified on console.*
+- [x] **Level Pack**: 3 extra levels when the add-on's `libimpossible.so` and assets are merged in. *Verified on console.*
+
+### ✨ Details
 
 - **Native ARM Execution**: `libimpossible.so` (armeabi-v7a) runs directly on the Vita's CPU via
   the soloader — no interpretation/emulation of game code.
@@ -72,11 +91,40 @@ backed by a real console log — no guessing).
   [Level Pack Installation](#-level-pack-installation-5-levels-optional) below. Level select,
   stats, and medals menus scale from 2 to 5 levels / 3 to 6 subpages automatically.
 
-### ⚠️ Known Issues / Pending Work
+---
 
-- None currently open. If FlukeDude ever ships further add-on content beyond the Level Pack, it
-  would need the same kind of analysis (see [`PORTING_PLAN.md`](PORTING_PLAN.md) §6) before it
-  could be integrated.
+## ✨ Features
+
+| Feature | Status | Notes |
+| :--- | :---: | :--- |
+| Boots to gameplay | ✅ | Main menu and all 5 levels (2 base + 3 Level Pack) playable on hardware |
+| Graphics / renderer | ✅ | vitaGL, OpenGL ES 1.1 fixed-function at 960×544 |
+| Audio & music | ✅ | Streaming BGM and preloaded SFX, Ogg Vorbis via `stb_vorbis` |
+| Video / cutscenes | ➖ | Not documented in this port |
+| Physical buttons | ✅ | Jump, practice flag, remove flag and pause |
+| Analog sticks / camera | ➖ | The game's input mapping uses the D-Pad and face buttons |
+| Touch screen | ✅ | Menu navigation and touch-to-jump |
+| Button remapping / port menu | ➖ | Not implemented |
+| Save data | ✅ | `ux0:data/theimpossiblegame/save.dat`: 12 medals, progress for all 5 levels |
+| Native trophies | ➖ | Not implemented |
+| Languages | ➖ | Not documented in this port |
+| Performance | 🧪 | No FPS measurement recorded in this README |
+| Online / IAP / ads | ➖ | None in this port |
+| PS TV | 🧪 | Listed in the platform badge; no separate PS TV test recorded |
+
+Legend: `✅ Working (verified on console) · 🧪 Implemented, not yet verified on console · 🟡 Partial · ❌ Not working · ➖ Not applicable · ❔ Not documented yet`
+
+---
+
+## 🎯 Controls
+
+| Vita input | Action |
+| :---: | :--- |
+| **Cross / D-Pad Up** | Jump (in-game and menu confirm) |
+| **Triangle / R1** | Place a practice flag |
+| **Square / L1** | Remove the practice flag |
+| **Start / Circle** | Pause |
+| **Front touch panel** | Menu navigation; touch-to-jump in game |
 
 ---
 
@@ -98,7 +146,7 @@ To run this port on your PS Vita or PS TV, you will need:
 
 ---
 
-## 📦 Installation Instructions
+## 📦 Installation
 
 1. Install the `theimpossiblegame.vpk` file on your console using **VitaShell**.
 2. On your PC, place `05133-the-impossible-1.5.2.apk` in the project root (or extract it into
@@ -120,9 +168,7 @@ ux0:data/theimpossiblegame/
 └── save.dat           <- Created at runtime (jumps, attempts, medals, progress)
 ```
 
----
-
-## 🎁 Level Pack Installation (5 levels, optional)
+### 🎁 Level Pack Installation (5 levels, optional)
 
 This VPK (v1.2.0+) supports **both** the base game (2 levels) and the Level Pack (5 levels) dynamically.
 If you only have `05133-the-impossible-1.5.2.apk`, simply extract it and copy its files; the game will boot in 2-level mode.
@@ -162,7 +208,16 @@ If you own `05133-Impossible-Level-Pack.apk`, you can add its content on top of 
 
 ---
 
-## 🛠️ Building from Source
+## 🐛 Known Issues
+
+- **None currently open.** If FlukeDude ever ships further add-on content beyond the Level Pack, it
+  would need the same kind of analysis (see [`PORTING_PLAN.md`](PORTING_PLAN.md) §6) before it
+  could be integrated.
+- **Logs** are written to `ux0:data/theimpossiblegame/logs/`. **Crash dumps** are written by the system to `ux0:data/` (not to the game folder).
+
+---
+
+## 🔨 Building from Source
 
 This port does **not** keep a local copy of `porting_tools/` — all build, deploy, log, and
 LiveArea workflows are handled by **psvita-port-toolkit**, a standalone tool kept outside this
@@ -195,7 +250,7 @@ fetching), use **psvita-port-toolkit** instead of raw `cmake`/`make`.
 
 ---
 
-## 🏗️ Project Structure
+## 📁 Project Structure
 
 - `source/`: Native C loader — lifecycle (`main.c`), and the native reimplementations of the
   Android UI/audio/persistence layers (`menu.c`, `audio.c`, `texture.c`, `save.c`).
@@ -211,7 +266,7 @@ fetching), use **psvita-port-toolkit** instead of raw `cmake`/`make`.
 
 ---
 
-## ⚖️ Disclaimer
+## 📜 Disclaimer
 
 **The Impossible Game** is a registered trademark of FlukeDude. The work presented in this
 repository is not "official" or produced or sanctioned by FlukeDude or any other registered
@@ -245,7 +300,7 @@ This project is **free** and will stay free. If you enjoy it, a tip from **$1** 
 
 ---
 
-## 👥 Credits and Acknowledgements
+## 👥 Credits
 
 - **FlukeDude**: Original developer of The Impossible Game.
 - **TheFloW**: For `so_util`, `kubridge`, and foundational techniques for loading Android
@@ -259,7 +314,7 @@ This project is **free** and will stay free. If you enjoy it, a tip from **$1** 
 
 ---
 
-## License
+## 📄 License
 
 This software may be modified and distributed under the terms of the MIT license.
 See the [LICENSE](LICENSE) file for details.
