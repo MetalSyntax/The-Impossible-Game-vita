@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Title%20ID-PSVTIG001-ff69b4.svg?style=flat-square" alt="Title ID" />
   <img src="https://img.shields.io/badge/Engine-FlukeDude%20%28proprietary%29-brightgreen.svg?style=flat-square" alt="Engine" />
   <img src="https://img.shields.io/badge/Renderer-vitaGL%20%28GLES%201.1%20fixed--function%29-orange.svg?style=flat-square" alt="Renderer" />
-  <img src="https://img.shields.io/badge/Status-Playable%20%28v1.2.0%2B%29-success.svg?style=flat-square" alt="Status" />
+  <img src="https://img.shields.io/badge/Status-Playable%20%28v1.4.1%29-success.svg?style=flat-square" alt="Status" />
 </p>
 
 <p align="center">
@@ -50,9 +50,9 @@ the full engine-detection write-up and the confirmed native lifecycle
 
 ## 🎮 Status & Playability
 
-**Status: Playable (v1.2.0+)** — the game boots to the main menu and all 5 levels are fully playable: the 2 base
+**Status: Playable (v1.4.1)** — the game boots to the main menu and all 5 levels are fully playable: the 2 base
 levels (Fire Aura, Original Xbox Level) plus the 3 levels from the official **Level Pack add-on** (Chaoz Fantasy,
-Heaven, Phazd). Graphics, audio, touch and physical-button input, and save data (12 medals, per-level progress
+Heaven, Phazd). Graphics, audio, touch and physical-button input, native English trophies, Options menu, and save data (12 medals, per-level progress
 across all 5 levels) are confirmed working on real hardware. See [`port_progress.md`](port_progress.md) for the
 full bug-by-bug diagnosis log (every fix is backed by a real console log).
 
@@ -76,9 +76,12 @@ full bug-by-bug diagnosis log (every fix is backed by a real console log).
 - **Full Audio**: dedicated multithreaded `SceAudioOut` mixer (44.1kHz stereo), streaming BGM
   (menu/gameplay/practice tracks) and preloaded, latency-free SFX, all decoded from Ogg Vorbis
   via `stb_vorbis`.
-- **Complete Input Mapping**: Cross/D-Pad-Up to jump, Triangle/R1 to place a practice flag,
-  Square/L1 to remove it, Start/Circle to pause — plus full front-touch-panel support, mapped
+- **Complete Input Mapping**: Cross/D-Pad-Up to jump, **L** (or Triangle) to place a practice flag (enters practice mode),
+  **R** (or Square) to remove it, Start/Circle to pause, **Select** for the Options screen — plus full front-touch-panel support, mapped
   1:1 to both menu navigation and in-game touch-to-jump.
+- **Faithful Menus & Options (`v1.4.0+`)**: rebuilt from the decompiled original UI — exact layouts, fades, dimmed buttons, stats numbers drawn with `akashi.ttf`, level unlock progression, plus an Options screen (Music, SFX, Quality, Invincibility, Touch UI toggle).
+- **Clean Gameplay & Premultiplied Alpha (`v1.4.0+`)**: native on-screen Menu/Practice buttons hidden by default (toggleable in Options), audio pauses/resumes cleanly with the game, background saving, and premultiplied alpha textures.
+- **Native PS Vita Trophies (`v1.3.0+`, English in `v1.4.0+`)**: 13 system trophies (1 Platinum, 5 Gold, 1 Silver, 6 Bronze) with custom icons and updated LiveArea assets.
 - **Persistent Save Data**: jumps, attempts, 12 unlocked medals, and per-level/per-mode progress
   across all 5 levels saved to `ux0:data/theimpossiblegame/save.dat`, synced bidirectionally with
   the native library's own getters/setters.
@@ -104,10 +107,10 @@ full bug-by-bug diagnosis log (every fix is backed by a real console log).
 | Physical buttons | ✅ | Jump, practice flag, remove flag and pause |
 | Analog sticks / camera | ➖ | The game's input mapping uses the D-Pad and face buttons |
 | Touch screen | ✅ | Menu navigation and touch-to-jump |
-| Button remapping / port menu | ➖ | Not implemented |
+| Button remapping / port menu | ✅ | Options menu (`SELECT`): Music, SFX, Quality, Invincibility, Touch UI |
 | Save data | ✅ | `ux0:data/theimpossiblegame/save.dat`: 12 medals, progress for all 5 levels |
-| Native trophies | ➖ | Not implemented |
-| Languages | ➖ | Not documented in this port |
+| Native trophies | ✅ | 13 English PS Vita trophies via `NoTrpDrm` |
+| Languages | ✅ | English UI and trophies |
 | Performance | 🧪 | No FPS measurement recorded in this README |
 | Online / IAP / ads | ➖ | None in this port |
 | PS TV | 🧪 | Listed in the platform badge; no separate PS TV test recorded |
@@ -121,9 +124,10 @@ Legend: `✅ Working (verified on console) · 🧪 Implemented, not yet verified
 | Vita input | Action |
 | :---: | :--- |
 | **Cross / D-Pad Up** | Jump (in-game and menu confirm) |
-| **Triangle / R1** | Place a practice flag |
-| **Square / L1** | Remove the practice flag |
+| **L / Triangle** | Place a practice flag (starts Practice Mode) |
+| **R / Square** | Remove the practice flag |
 | **Start / Circle** | Pause |
+| **Select** | Open Options menu (from Main Menu or Pause) |
 | **Front touch panel** | Menu navigation; touch-to-jump in game |
 
 ---
@@ -156,6 +160,8 @@ To run this port on your PS Vita or PS TV, you will need:
    "Continuar con un port existente" pointing at this folder.
 4. Transfer the resulting game data to `ux0:data/theimpossiblegame/` via FTP or USB using
    VitaShell.
+
+> **Upgrading from v1.3.x?** Delete the old trophy data for *The Impossible Game* using **Trophy Manager** and update your data files in `ux0:data/theimpossiblegame/` (old saves may have issues with the new level-unlock / trophy layout).
 
 ### Final File Structure in `ux0:data/theimpossiblegame/`
 
@@ -302,6 +308,7 @@ This project is **free** and will stay free. If you enjoy it, a tip from **$1** 
 
 ## 👥 Credits
 
+- **OtterGamingRDIT** ([u/OtterGamingRDIT](https://www.reddit.com/user/OtterGamingRDIT/) / [@OtterGamingGH](https://github.com/OtterGamingGH)): Thank you so much for the huge v1.4.0 & v1.4.1 contribution — faithful menu reconstruction from the decompiled original, English trophies & icons, LiveArea redesign, Practice Mode L/R fix, audio pause/resume, Options & Touch UI toggle, background saving, and performance/stability polish!
 - **FlukeDude**: Original developer of The Impossible Game.
 - **TheFloW**: For `so_util`, `kubridge`, and foundational techniques for loading Android
   executables on PS Vita.

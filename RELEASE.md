@@ -1,3 +1,44 @@
+# The Impossible Game — PS Vita Port v1.4.1
+
+A polish update on top of v1.4.0: smoother performance, a pause-menu fix, and the last missing pieces of the original game.
+
+## 🤝 Acknowledgements & Contributions
+Huge thanks to **OtterGamingRDIT** ([u/OtterGamingRDIT](https://www.reddit.com/user/OtterGamingRDIT/) / [@OtterGamingGH](https://github.com/OtterGamingGH)) for their monumental contribution across v1.4.0 and v1.4.1 — including faithful menu reconstruction, English trophies, the new LiveArea, L/R Practice Mode, music pause/resume, options screen, Touch UI toggle, background saving, and general game polish.
+
+## ⚠️ Important Migration Note (Updating from v1.3.x)
+- If you are updating from v1.3.x, please delete previous trophy data for *The Impossible Game* using **Trophy Manager** and update your game data files in `ux0:data/theimpossiblegame/` to ensure full compatibility with the new trophy structure.
+
+## 🛠️ Build & Rendering Compatibility
+- Added automatic support for `SOFTFP_ABI=1` and `-mfloat-abi=softfp` on legacy GCC < 15 toolchains, alongside `vitagl-disable-system-app-mode.patch` in `vitaGL` to prevent black screen issues on real Vita hardware.
+
+## ✨ New in v1.4.1
+
+- **Smoother gameplay**: saving (every few seconds, even when nothing had changed) and all music loading/seeking used to block the game thread on the memory card, causing periodic stutter. Saves now run on a background thread and only when the data changed; music is opened, restarted and stopped by the audio thread.
+- **No accidental jump** when closing the pause menu or starting a level with Cross / a tap (the held button is ignored until released).
+- **Touch UI option** (Options screen): shows the game's own on-screen Menu button and practice flag buttons again (off by default). Tapping them works: the flag button places a flag / starts practice mode, the arrow removes one, Menu pauses.
+- **More of the original ported**: the start-up splash screen, the two flukedude.com banners on the main menu / how-to-play / stats screens (they ask the Vita to open the link), the screen no longer dims or sleeps while playing, and the game pauses by itself when you come back from suspend (PS button / sleep) instead of resuming mid-level.
+
+---
+
+# The Impossible Game — PS Vita Port v1.4.0
+
+A big quality release: faithful menus, fixed practice mode, a clean gameplay screen, English trophies and a lot of polish.
+
+## ✨ New in v1.4.0
+
+- **Menus rebuilt from the original game**: exact layouts, fades, dimmed buttons, stats numbers drawn with the original font, a black pause screen, and a self-closing victory screen. The Level Pack level select is a scrollable carousel.
+- **Level locks**: Fire Aura → Xbox Level → Level 2 → Level 3 (Heaven) → Level 4 (Phazd); each level unlocks when the previous one is finished in practice mode (new lock art included).
+- **Options screen** (Select on the main/pause menu): music, sound effects, quality and invincibility, saved to `options.cfg`.
+- **Practice mode on L / R**: L places a flag, R removes it (Triangle/Square still work). The Vita reports its shoulder buttons as LTRIGGER/RTRIGGER, which the previous builds did not read.
+- **Clean gameplay**: the native Menu button, the flag/remove-flag pill and the "Practice Mode" label are hidden.
+- **No more bright halo around the cube** while jumping: game textures use premultiplied alpha like on Android.
+- **Music** pauses with the game, level soundtracks no longer loop, and the music fades when a level starts.
+- **Touch fixed**: the vertical touch coordinate was flipped twice.
+- **English trophies** with new names, icons and a banner built from the LiveArea art; new LiveArea.
+- The log now starts with the port version, and all comments, logs and documents are in English.
+
+---
+
 # The Impossible Game — PS Vita Port v1.3.1
 
 Hotfix for v1.3.0: some saves unlocked trophies the player never earned on the first launch.

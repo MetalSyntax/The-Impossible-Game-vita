@@ -44,17 +44,17 @@ void _log_print(int t, const char* fmt, ...)
                 __attribute__ ((format (printf, 2, 3)));
 
 /**
- * File logging: cada ejecucion crea un archivo nuevo en
+ * File logging: every run creates a new file in
  *   DATA_PATH "logs/log_001.log" ... "logs/log_999.log"
- * Formato .log, incremental de 001 hasta 999 (con wrap a 001 si estan todos
- * ocupados). Debe llamarse una vez al arranque, antes del primer log.
+ * .log format, incrementing from 001 to 999 (wrapping back to 001 if all are
+ * taken). Must be called once at start-up, before the first log call.
  */
 #define LOGGER_MAX_FILES 999
 
 void logger_init(void);
 void logger_shutdown(void);
 
-/* Ruta completa del archivo de log activo ("" si no hay ninguno). */
+/* Full path of the active log file ("" if there is none). */
 const char *logger_current_path(void);
 
 #ifdef __cplusplus

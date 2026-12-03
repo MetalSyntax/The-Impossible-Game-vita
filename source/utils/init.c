@@ -32,7 +32,7 @@
 extern so_module so_mod;
 
 void soloader_init_all() {
-    // Crear archivo de log incremental: logs/log_001.log ... log_999.log
+    // Create the incremental log file: logs/log_001.log ... log_999.log
     logger_init();
 	// Launch `app0:configurator.bin` on `-config` init param
     sceAppUtilInit(&(SceAppUtilInitParam){}, &(SceAppUtilBootParam){});
@@ -56,7 +56,7 @@ void soloader_init_all() {
     if (fios_init(DATA_PATH) == 0)
         l_success("FIOS initialized.");
 #endif
-    // Reintentar crear el .log si el primer intento (pre-FIOS) fallo.
+    // Retry creating the .log if the first attempt (pre-FIOS) failed.
     logger_init();
 
     if (!module_loaded("kubridge")) {

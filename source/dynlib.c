@@ -132,11 +132,11 @@ void *dlsym_soloader(void * handle, const char * symbol) {
     return NULL;
 }
 
-// Wrappers ABI softfp -> hardfp para llamadas provenientes de libimpossible.so.
-// En softfp, los argumentos y retornos float de 32 bits van en r0-r3 (y doubles en r0-r1 / r2-r3).
+// softfp -> hardfp ABI wrappers for calls coming from libimpossible.so.
+// In softfp, 32-bit float arguments and return values live in r0-r3 (doubles in r0-r1 / r2-r3).
 // En hardfp (VitaSDK GCC 15), van en registros VFP (s0-s15 / d0-d7).
-// Al declarar estos wrappers con tipos enteros (uint32_t / uint64_t), ARM AAPCS garantiza
-// que reciben y retornan en registros generales r0-r3 sin mismatch.
+// By declaring these wrappers with integer types (uint32_t / uint64_t), ARM AAPCS guarantees
+// that they are received and returned in the general registers r0-r3 with no mismatch.
 static void glClearColor_soloader(uint32_t r, uint32_t g, uint32_t b, uint32_t a) {
     glClearColor(*(float *)&r, *(float *)&g, *(float *)&b, *(float *)&a);
 }

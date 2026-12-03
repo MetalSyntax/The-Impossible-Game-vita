@@ -1,30 +1,30 @@
-# The Impossible Game — Port a PS Vita
+# The Impossible Game — PS Vita Port
 
-Port de `05133-the-impossible-1.5.2.apk` (Android) a PS Vita vía soloader. Generado con **psvita-port-toolkit**.
+Port of `05133-the-impossible-1.5.2.apk` (Android) to the PS Vita through a soloader. Generated with **psvita-port-toolkit**.
 
-## Estructura
+## Layout
 
-- `theimpossiblegame_extract/` — APK extraído (gitignored).
-- `decompiled/` — Java (jadx) y pseudo-C (Ghidra) del/los .so (gitignored, regenerable).
-- `source/`, `lib/so_util`, `lib/falso_jni` — scaffold del boilerplate (SoLoader + FalsoJNI).
-- `PORTING_PLAN.md` — plan vivo, actualizar a medida que se confirman cosas del motor real.
-- `port_progress.md` — bitácora, un bug confirmado a la vez.
-- `.psvita-toolkit.json` — config para el toolkit standalone (build/deploy/logs/LiveArea/crash dumps).
+- `theimpossiblegame_extract/` — extracted APK (gitignored).
+- `decompiled/` — Java (jadx) and pseudo-C (Ghidra) of the .so file(s) (gitignored, regenerable).
+- `source/`, `lib/so_util`, `lib/falso_jni` — boilerplate scaffold (SoLoader + FalsoJNI).
+- `PORTING_PLAN.md` — living plan, updated as facts about the real engine are confirmed.
+- `port_progress.md` — log book, one confirmed bug at a time.
+- `.psvita-toolkit.json` — config for the standalone toolkit (build/deploy/logs/LiveArea/crash dumps).
 
-Este port **no** tiene una copia local de `porting_tools/` -- todo el build/deploy/debug se maneja
-desde **psvita-port-toolkit**, la herramienta standalone (fuera de este repo). Abrí el toolkit y
-elegí "Continuar con un port existente" apuntando a esta carpeta.
+This port does **not** have a local copy of `porting_tools/` — all build/deploy/debug work is done
+from **psvita-port-toolkit**, the standalone tool (outside this repo). Open the toolkit and choose
+"Continue an existing port", pointing it at this folder.
 
-## Hallazgos de motor (automáticos, sin confirmar)
+## Engine findings (automatic, unconfirmed)
 
-- ABI: armeabi, armeabi-v7a (preferida: armeabi-v7a)
-- GLES: AndroidManifest.xml no declara glEsVersion -- usar heurística (GLES1 (pipeline fijo: glVertexPointer/glClearColorx/glTexParameterx))
-- Paquete Java: com.flukedude.impossiblegame
+- ABI: armeabi, armeabi-v7a (preferred: armeabi-v7a)
+- GLES: AndroidManifest.xml does not declare glEsVersion -- use a heuristic (GLES1: fixed pipeline, glVertexPointer/glClearColorx/glTexParameterx)
+- Java package: com.flukedude.impossiblegame
 
-## Flujo de trabajo esperado
+## Expected workflow
 
-1. Análisis de símbolos antes de tocar loader/source -- skill `psvita-port-init` cubrió la Fase 0-2.
-2. Bootstrap del loader guiado por la skill `psvita-porting`.
-3. Build/deploy con el toolkit standalone → probar en consola real.
-4. Un bug a la vez, guiado por el log real -- skill `so-crash-triage`.
-5. Actualizar `port_progress.md` con cada bug confirmado.
+1. Symbol analysis before touching the loader/source -- the `psvita-port-init` skill covered Phases 0-2.
+2. Loader bootstrap guided by the `psvita-porting` skill.
+3. Build/deploy with the standalone toolkit → test on a real console.
+4. One bug at a time, driven by the real log -- `so-crash-triage` skill.
+5. Update `port_progress.md` with every confirmed bug.

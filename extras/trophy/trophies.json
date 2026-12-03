@@ -1,85 +1,85 @@
 {
   "comm_id": "TIGV00001",
   "title": "The Impossible Game",
-  "detail": "The Impossible Game PlayStation Vita Port",
+  "detail": "The super-addictive and very, very hard platform game finally arrives on PlayStation Vita! - it's quite possibly the world's hardest game! As well as five classic Impossible Game levels.",
   "icon": "extras/livearea/icon0.png",
   "banner": "The_Impossible_Game_logo.jpg",
   "trophies": [
     {
       "ttype": "P",
-      "name": "LO IMPOSIBLE",
-      "detail": "Consigue todas las medallas del juego."
+      "name": "The Impossible Game",
+      "detail": "Earn every medal in the game."
     },
     {
       "ttype": "S",
-      "name": "PERSEVERANCIA",
-      "detail": "500 intentos sin abandonar.",
+      "name": "500 attempts",
+      "detail": "Reach 500 attempts without quitting.",
       "art": "extras/trophy/icons/TROP001.PNG"
     },
     {
       "ttype": "B",
-      "name": "SALTARIN",
-      "detail": "999 saltos en total.",
+      "name": "999x",
+      "detail": "Jump 999x in total.",
       "art": "extras/trophy/icons/TROP002.PNG"
     },
     {
       "ttype": "B",
-      "name": "PRACTICA 1",
-      "detail": "Termina el Nivel 1 en modo practica.",
+      "name": "Level 1 - Fire Aura - Practice",
+      "detail": "Finish level 1 - Fire Aura.",
       "art": "extras/trophy/icons/TROP003.PNG"
     },
     {
       "ttype": "G",
-      "name": "SIN BANDERAS 1",
-      "detail": "Termina el Nivel 1 sin banderas.",
+      "name": "Level 1 - Fire Aura - No flags",
+      "detail": "Finish Level 1 with no flags.",
       "art": "extras/trophy/icons/TROP004.PNG"
     },
     {
       "ttype": "B",
-      "name": "PRACTICA 2",
-      "detail": "Termina el Nivel Xbox en modo practica.",
+      "name": "Level 1 - Xbox Level - Practice",
+      "detail": "Finish level 1 - Xbox Level.",
       "art": "extras/trophy/icons/TROP005.PNG"
     },
     {
       "ttype": "G",
-      "name": "SIN BANDERAS 2",
-      "detail": "Termina el Nivel Xbox sin banderas.",
+      "name": "Level 1 - Xbox Level - No flags",
+      "detail": "Finish level 1 - Original Level without using any flags.",
       "art": "extras/trophy/icons/TROP006.PNG"
     },
     {
       "ttype": "B",
-      "name": "PRACTICA 3",
-      "detail": "Termina el Nivel 2 en modo practica.",
+      "name": "Level 2 - Chaoz Fantasy - Practice",
+      "detail": "Finish level 2 - Chaoz Fantasy.",
       "art": "extras/trophy/icons/TROP007.PNG"
     },
     {
       "ttype": "G",
-      "name": "SIN BANDERAS 3",
-      "detail": "Termina el Nivel 2 sin banderas.",
+      "name": "Level 2 - Chaoz Fantasy - No flags",
+      "detail": "Finish level 2 - Chaoz Fantasy without using any flags.",
       "art": "extras/trophy/icons/TROP008.PNG"
     },
     {
       "ttype": "B",
-      "name": "PRACTICA 4",
-      "detail": "Termina el Nivel 3 en modo practica.",
+      "name": "Level 3 - Heaven - Practice",
+      "detail": "Finish level 3 - Heaven.",
       "art": "extras/trophy/icons/TROP009.PNG"
     },
     {
       "ttype": "G",
-      "name": "SIN BANDERAS 4",
-      "detail": "Termina el Nivel 3 sin banderas.",
+      "name": "Level 3 - Heaven - No flags",
+      "detail": "Finish Level 3 with no flags.",
       "art": "extras/trophy/icons/TROP010.PNG"
     },
     {
       "ttype": "B",
-      "name": "PRACTICA 5",
-      "detail": "Termina el Nivel 4 en modo practica.",
+      "name": "Level 4 - Phazd - Practice",
+      "detail": "Finish level 4 - Phazd.",
       "art": "extras/trophy/icons/TROP011.PNG"
     },
     {
       "ttype": "G",
-      "name": "SIN BANDERAS 5",
-      "detail": "Termina el Nivel 4 sin banderas.",
+      "name": "Level 4 - Phazd - No flags",
+      "detail": "Finish level 4 - Phazd without using any flags.",
       "art": "extras/trophy/icons/TROP012.PNG"
     }
   ]

@@ -41,7 +41,7 @@ static atomic_bool _log_mutex_ready = false;
 static char buffer_a[2048];
 // Buffer B is used to compile the final log using the updated format string.
 static char buffer_b[2048];
-// Buffer C holds the plain (sin colores ANSI) version for el archivo .log.
+// Buffer C holds the plain (no ANSI colours) version for the .log file.
 static char buffer_c[2048];
 static char msg_body[1792];
 
@@ -63,13 +63,13 @@ const char *logger_current_path(void) {
 }
 
 void logger_init(void) {
-    // Si ya hay un archivo abierto, no crear otro (uno por ejecucion).
+    // If a file is already open, do not create another one (one per run).
     if (_log_fd >= 0) {
         return;
     }
     bool expected = false;
     if (!atomic_compare_exchange_strong(&_log_init_tried, &expected, true)) {
-        return; // otro hilo ya esta creando el archivo
+        return; // another thread is already creating the file
     }
 
     // Crear directorios: DATA_PATH y DATA_PATH/logs (ignorar EEXIST).
@@ -77,7 +77,7 @@ void logger_init(void) {
         char base_dir[256];
         sceClibSnprintf(base_dir, sizeof(base_dir), "%s", DATA_PATH);
         size_t blen = strlen(base_dir);
-        // sceIoMkdir falla con trailing '/', quitarlo.
+        // sceIoMkdir fails with a trailing '/', strip it.
         while (blen > 1 && base_dir[blen - 1] == '/') {
             base_dir[blen - 1] = '\0';
             blen--;
@@ -88,7 +88,7 @@ void logger_init(void) {
         sceIoMkdir(logs_dir, 0777);
     }
 
-    // Buscar el primer hueco libre: log_001.log ... log_999.log
+    // Find the first free slot: log_001.log ... log_999.log
     int slot = 0;
     SceIoStat st;
     for (int i = 1; i <= LOGGER_MAX_FILES; i++) {
@@ -100,7 +100,7 @@ void logger_init(void) {
         }
     }
     if (slot == 0) {
-        // Todos ocupados (001-999): wrap, sobrescribir el 001.
+        // All slots taken (001-999): wrap around and overwrite 001.
         sceClibSnprintf(_log_path, sizeof(_log_path),
                         "%slogs/log_001.log", DATA_PATH);
     }
@@ -112,7 +112,7 @@ void logger_init(void) {
         _log_path[0] = '\0';
         // Permitir reintento posterior (p.ej. tras fios_init).
         atomic_store(&_log_init_tried, false);
-        sceClibPrintf("Error: no se pudo crear el archivo de log\n");
+        sceClibPrintf("Error: could not create the log file\n");
         return;
     }
 
@@ -127,7 +127,7 @@ void logger_init(void) {
 
 void logger_shutdown(void) {
     if (_log_fd >= 0) {
-        _log_file_write("--- fin del log ---\n");
+        _log_file_write("--- end of log ---\n");
         sceIoClose(_log_fd);
         _log_fd = -1;
     }
@@ -187,7 +187,7 @@ void _log_print(int t, const char* fmt, ...) {
     va_copy(copy, list);
     sceClibVsnprintf(buffer_b, sizeof(buffer_b), buffer_a, list);
     va_end(list);
-    // Version plana sin colores ANSI para el archivo .log
+    // Plain version without ANSI colours for the .log file
     sceClibVsnprintf(msg_body, sizeof(msg_body), fmt, copy);
     va_end(copy);
     sceClibSnprintf(buffer_c, sizeof(buffer_c), "[%s] %s\n", tag, msg_body);

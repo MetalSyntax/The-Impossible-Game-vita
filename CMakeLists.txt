@@ -14,7 +14,8 @@ include("${VITASDK}/share/vita.cmake" REQUIRED)
 set(VITA_APP_NAME "The Impossible Game")
 set(VITA_TITLEID "PSVTIG001")
 set(VITA_VPKNAME "theimpossiblegame")
-set(VITA_VERSION "01.31")
+set(VITA_VERSION "01.41")
+set(PORT_VERSION "1.4.1")
 set(VITA_MKSFOEX_FLAGS "-d ATTRIBUTE2=12")
 
 # Optional: used for "send" and "dump" targets
@@ -24,7 +25,7 @@ set(PARSECOREPATH "$ENV{PARSECOREPATH}" CACHE STRING "vita-parse-core main.py")
 # Game-specific definitions
 set(DATA_PATH "ux0:data/theimpossiblegame/" CACHE STRING "Path to data (with trailing /)")
 set(SO_PATH "${DATA_PATH}libimpossible.so" CACHE STRING "Path to .so")
-add_definitions(-DDATA_PATH="${DATA_PATH}" -DSO_PATH="${SO_PATH}")
+add_definitions(-DDATA_PATH="${DATA_PATH}" -DSO_PATH="${SO_PATH}" -DPORT_VERSION="${PORT_VERSION}")
 
 option(USE_SCELIBC_IO "Use SceLibcBridge for IO and some other std functions" ON)
 if (USE_SCELIBC_IO)
@@ -62,18 +63,26 @@ endif()
 # makes sincos, sincosf, etc. visible
 add_definitions(-D_GNU_SOURCE -D__POSIX_VISIBLE=999999)
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wl,-q -O3 -g -ffast-math -mfloat-abi=hard -Wno-deprecated")
-set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -std=gnu++20 -Wno-write-strings -Wno-psabi")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -mfloat-abi=hard")
+if (CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 15)
+  set(VITA_FLOAT_ABI "-mfloat-abi=hard")
+  set(VITAGL_ABI_FLAG "")
+else()
+  set(VITA_FLOAT_ABI "-mfloat-abi=softfp")
+  set(VITAGL_ABI_FLAG "SOFTFP_ABI=1 ")
+endif()
 
-# vitaGL vendorizada como submodule (lib/vitagl) compilada desde fuente en
-# vez de depender del libvitaGL.a global de ~/vitasdk (que resultó estar rota
-# para este port -- ver port_progress.md, causa raíz del fondo negro).
-# LOG_ERRORS=1 vuelca errores internos de GXM (via vgl_log_bridge en
-# source/utils/glutil.c, deduplicado) a nuestro logger de archivo -- útil
-# para futuro triage. Compilada con hardfp para coincidir con VitaSDK GCC 15.
-# NO_SPLASHSCREEN=1 quita el logo 3D de vitaGL al arrancar.
-set(VITAGL_MAKE_FLAGS "LOG_ERRORS=1 NO_SPLASHSCREEN=1")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wl,-q -O3 -g -ffast-math ${VITA_FLOAT_ABI} -Wno-deprecated")
+set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -std=gnu++20 -Wno-write-strings -Wno-psabi")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${VITA_FLOAT_ABI}")
+
+# vitaGL vendored as a submodule (lib/vitagl) and built from source
+# instead of relying on the global libvitaGL.a of ~/vitasdk (which turned out to be broken
+# for this port -- see port_progress.md, root cause of the black background).
+# LOG_ERRORS=1 forwards internal GXM errors (via vgl_log_bridge in
+# source/utils/glutil.c, de-duplicated) to our file logger -- useful
+# for future triage. Built with hardfp to match VitaSDK GCC 15.
+# NO_SPLASHSCREEN=1 removes vitaGL's 3D logo at start-up.
+set(VITAGL_MAKE_FLAGS "${VITAGL_ABI_FLAG}LOG_ERRORS=1 NO_SPLASHSCREEN=1")
 
 add_executable(${CMAKE_PROJECT_NAME}
                source/main.c
@@ -110,15 +119,15 @@ add_executable(${CMAKE_PROJECT_NAME}
 add_subdirectory(lib/libc_bridge)
 add_dependencies(${CMAKE_PROJECT_NAME} SceLibcBridge)
 
-# vitaGL construida desde fuente (lib/vitagl, git submodule) en vez de la
-# libvitaGL.a/vitaGL.h globales de ~/vitasdk (ver comentario junto a
-# VITAGL_MAKE_FLAGS mas arriba).
+# vitaGL built from source (lib/vitagl, git submodule) instead of the
+# global libvitaGL.a/vitaGL.h of ~/vitasdk (see the comment next to
+# VITAGL_MAKE_FLAGS above).
 separate_arguments(VITAGL_MAKE_ARGS UNIX_COMMAND "${VITAGL_MAKE_FLAGS}")
 
 set(VITAGL_DIR ${CMAKE_SOURCE_DIR}/lib/vitagl)
 set(VITAGL_LIB ${VITAGL_DIR}/libvitaGL.a)
 
-# Fuerza una recompilacion completa de vitaGL si cambian los flags.
+# Forces a full rebuild of vitaGL if the flags change.
 set(VITAGL_FLAGS_STAMP ${CMAKE_BINARY_DIR}/vitagl_flags.stamp)
 set(vitagl_old_flags "")
 if (EXISTS ${VITAGL_FLAGS_STAMP})
@@ -131,9 +140,10 @@ if (NOT vitagl_old_flags STREQUAL VITAGL_MAKE_FLAGS)
 endif()
 
 add_custom_target(vitaGL_build
+                  COMMAND bash "${CMAKE_SOURCE_DIR}/scripts/build_vitagl.sh" "${VITAGL_MAKE_FLAGS}" "${VITAGL_FLAGS_STAMP}" "${VITAGL_DIR}" "${CMAKE_SOURCE_DIR}/patches"
                   COMMAND make -C ${VITAGL_DIR} -j4 ${VITAGL_MAKE_ARGS}
                   BYPRODUCTS ${VITAGL_LIB}
-                  COMMENT "Building vendored vitaGL"
+                  COMMENT "Building vendored vitaGL (${VITAGL_MAKE_FLAGS})"
                   VERBATIM)
 
 add_library(vitaGL STATIC IMPORTED)
@@ -190,6 +200,9 @@ vita_create_vpk(${VITA_VPKNAME}.vpk ${VITA_TITLEID} eboot.bin
                 NAME ${VITA_APP_NAME}
                 FILE ${CMAKE_SOURCE_DIR}/extras/cpuinfo cpuinfo
                 ${CMAKE_SOURCE_DIR}/extras/meminfo meminfo
+                ${CMAKE_SOURCE_DIR}/extras/locks/lock_level2.png locks/lock_level2.png
+                ${CMAKE_SOURCE_DIR}/extras/locks/lock_level3.png locks/lock_level3.png
+                ${CMAKE_SOURCE_DIR}/extras/locks/lock_level4.png locks/lock_level4.png
                 ${CMAKE_SOURCE_DIR}/extras/livearea/icon0.png sce_sys/icon0.png
                 ${CMAKE_SOURCE_DIR}/extras/livearea/pic0.png sce_sys/pic0.png
                 ${CMAKE_SOURCE_DIR}/extras/livearea/startup.png sce_sys/livearea/contents/startup.png

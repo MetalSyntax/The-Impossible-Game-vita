@@ -177,7 +177,7 @@ static int trophies_unlocker_thread(SceSize args, void *argp) {
         int res = sceNpTrophyUnlockTrophy(trp_ctx, trp_handle, (SceNpTrophyId)id, &plat_id);
         if (res == 0) {
             trp_flag_set(id);
-            l_info("Trophy %u unlocked (notificacion del sistema emitida por Vita OS)", (unsigned)id);
+            l_info("Trophy %u unlocked (system notification issued by Vita OS)", (unsigned)id);
             if (plat_id >= 0) {
                 trp_flag_set((uint32_t)plat_id);
                 l_success("Platinum auto-unlocked by the system (id=%d)", plat_id);
@@ -189,7 +189,7 @@ static int trophies_unlocker_thread(SceSize args, void *argp) {
             /* Do NOT set the cache bit: the OS did not unlock anything,
              * so a later retry (or the Trophies app state) stays coherent. */
             l_warn("sceNpTrophyUnlockTrophy(id=%u) failed: 0x%08X (%s). "
-                   "Revisa NoTrpDrm en ur0:tai/config.txt (*main) y que el TRP este instalado.",
+                   "Check NoTrpDrm in ur0:tai/config.txt (*main) and that the TRP is installed.",
                    (unsigned)id, (unsigned)res, trp_err_str(res));
         }
         sceKernelSignalSema(trp_api_mutex, 1);
@@ -356,7 +356,7 @@ void trophies_unlock(uint32_t id) {
         /* Platinum must come from the OS auto-unlock path (plat_id out-param).
          * Manual requests are rejected by the OS with PLATINUM_CANNOT_UNLOCK,
          * so drop them here with a clear message instead of spamming errors. */
-        l_debug("trophies_unlock(0/Platinum) ignored: el platino lo desbloquea solo Vita OS");
+        l_debug("trophies_unlock(0/Platinum) ignored: Vita OS unlocks the platinum by itself");
         return;
     }
 

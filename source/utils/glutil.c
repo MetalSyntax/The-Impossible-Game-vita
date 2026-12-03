@@ -21,12 +21,12 @@
 #include <psp2/kernel/sysmem.h>
 #include <psp2/io/stat.h>
 
-// Puente para el LOG_ERRORS=1 de nuestra vitaGL vendorizada
-// (lib/vitagl/source/utils/debug_utils.h) -- vuelca los errores internos de
-// GXM que vitaGL detecta (normalmente solo van a sceClibPrintf, invisible sin
-// cable de debug) a nuestro logger de archivo. Dedupeamos mensajes
-// consecutivos identicos (p.ej. glShadeModel(GL_FLAT) se llama una vez por
-// frame) para no generar I/O de disco en cada frame.
+// Bridge for LOG_ERRORS=1 of our vendored vitaGL
+// (lib/vitagl/source/utils/debug_utils.h) -- forwards the internal GXM errors
+// that vitaGL detects (normally they only go to sceClibPrintf, invisible without
+// a debug cable) to our file logger. Consecutive identical messages are
+// de-duplicated (e.g. glShadeModel(GL_FLAT) is called once per
+// frame) so we do not hit the disk every frame.
 void vgl_log_bridge(const char *fmt, ...) {
     char buf[512];
     va_list args;

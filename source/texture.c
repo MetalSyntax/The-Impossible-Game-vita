@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static int g_load_game = 0; // 1 = premultiply alpha while loading
+
 Texture texture_load(const char *filename) {
     Texture tex = {0, 0, 0};
 
@@ -38,6 +40,19 @@ Texture texture_load(const char *filename) {
     if (!data) {
         l_error("stbi_load failed for %s: %s", filename, stbi_failure_reason());
         return tex;
+    }
+
+    if (g_load_game) {
+        // Android decodes bitmaps with premultiplied alpha and the game blends with
+        // glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA): premultiply like BitmapFactory does,
+        // otherwise sprite edges get a bright halo.
+        for (int i = 0; i < w * h; i++) {
+            unsigned char *px = data + i * 4;
+            unsigned a = px[3];
+            px[0] = (unsigned char)((px[0] * a + 127) / 255);
+            px[1] = (unsigned char)((px[1] * a + 127) / 255);
+            px[2] = (unsigned char)((px[2] * a + 127) / 255);
+        }
     }
 
     glGenTextures(1, &tex.id);
@@ -127,4 +142,13 @@ void draw_rect(float x, float y, float w, float h, float r, float g, float b, fl
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     glDisableClientState(GL_VERTEX_ARRAY);
     glEnable(GL_TEXTURE_2D);
+}
+
+// Gameplay atlas. premultiply=1 reproduces Android's premultiplied bitmaps (removes the white
+// halo around sprites when blending with GL_ONE, GL_ONE_MINUS_SRC_ALPHA).
+Texture texture_load_game(const char *filename, int premultiply) {
+    g_load_game = premultiply;
+    Texture t = texture_load(filename);
+    g_load_game = 0;
+    return t;
 }

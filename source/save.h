@@ -17,6 +17,7 @@ extern GameSaveData g_save_data;
 
 void save_init(void);
 void save_write(void);
+void save_shutdown(void);
 
 #ifdef __cplusplus
 }

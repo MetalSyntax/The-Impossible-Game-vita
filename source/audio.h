@@ -18,9 +18,9 @@ typedef enum {
     BGM_MENU,
     BGM_SOUNDTRACK,
     BGM_PRACTICE,
-    BGM_SOUNDTRACK2, // Chaoz Fantasy (nivel 2, Level Pack)
-    BGM_SOUNDTRACK3, // Heaven (nivel 3, Level Pack)
-    BGM_SOUNDTRACK4, // Phazd (nivel 4, Level Pack)
+    BGM_SOUNDTRACK2, // Chaoz Fantasy (level 2, Level Pack)
+    BGM_SOUNDTRACK3, // Heaven (level 3, Level Pack)
+    BGM_SOUNDTRACK4, // Phazd (level 4, Level Pack)
     BGM_COUNT
 } BgmTrack;
 
@@ -31,6 +31,10 @@ void audio_play_music(BgmTrack track, int loop);
 void audio_stop_music(void);
 void audio_set_music_volume(float vol);
 void audio_restart_music(void);
+void audio_pause_music(void);
+void audio_set_music_enabled(int enabled);
+void audio_set_sfx_enabled(int enabled);
+void audio_resume_music(void);
 
 void audio_play_sfx(SfxId id);
 

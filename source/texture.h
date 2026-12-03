@@ -15,6 +15,7 @@ typedef struct {
 } Texture;
 
 Texture texture_load(const char *filename);
+Texture texture_load_game(const char *filename, int premultiply);
 void texture_free(Texture *tex);
 
 void draw_sprite(GLuint tex, float x, float y, float w, float h, float r, float g, float b, float a);
